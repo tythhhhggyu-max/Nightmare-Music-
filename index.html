@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nightmare Music</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#850000;color:#eee;font-family:Georgia,"Times New Roman",serif}
+body{overflow-x:hidden}
+.topbar{height:122px;background:#050505;border-top:13px solid #16171c;display:flex;align-items:center;padding:0 31px;gap:17px}
+.brand{display:flex;align-items:center;gap:13px;color:#f2f2f2;text-decoration:none;font-size:38px;white-space:nowrap}
+.brand img{width:38px;height:53px;object-fit:contain}
+.nav{display:flex;align-items:center;gap:30px;margin-left:10px;font-size:31px;white-space:nowrap}
+.nav button{background:none;border:0;color:#a9a9a9;font:inherit;cursor:pointer;padding:0}
+.nav button:hover{color:#fff}
+main{padding:24px 31px 70px}
+h1{font-size:32px;font-weight:normal;margin:0 0 20px}
+.panel{margin-top:22px;max-width:800px;background:rgba(0,0,0,.9);border:1px solid #333;padding:22px;box-shadow:0 8px 25px rgba(0,0,0,.35)}
+.hidden{display:none!important}
+input{width:100%;background:#111;color:#eee;border:1px solid #555;padding:12px 13px;font:17px Georgia,"Times New Roman",serif;margin:7px 0 12px}
+button.action{background:#8d0000;color:#fff;border:1px solid #c9c9c9;padding:10px 18px;font:17px Georgia,"Times New Roman",serif;cursor:pointer}
+button.action:hover{background:#aa0000}
+button.small{padding:7px 12px;font-size:14px}
+.message{margin-top:10px;color:#ffb0b0;min-height:22px}
+.hint{color:#999;font-size:14px;line-height:1.5}
+.song{margin-top:18px;padding:18px;border:1px solid #333;background:#090909}
+.song img{width:220px;height:220px;display:block;margin-bottom:13px;object-fit:cover}
+.song h2{margin:0 0 7px;font-size:27px;font-weight:normal}
+.song p{margin:6px 0;color:#bbb}
+.song a,.username{color:#ddd;text-decoration:underline;cursor:pointer}
+.song audio{width:100%;margin-top:10px}
+.profile{display:flex;gap:18px;align-items:center;margin-bottom:15px}
+.avatar{width:86px;height:86px;object-fit:cover;border:1px solid #666;background:#111}
+.cover-preview{max-width:220px;max-height:220px;display:block;margin:10px 0}
+label{display:block;color:#bbb;margin-top:7px}
+.file{width:100%;padding:10px 0;color:#ddd}
+.home-link{position:fixed;right:25px;top:140px;z-index:10;background:#050505;border:1px solid #555;color:#fff;padding:9px 13px;text-decoration:none;font-size:18px}
+.notice{padding:12px;border:1px solid #4b4b4b;background:#0c0c0c;color:#bbb;margin-top:15px}
+@media(max-width:700px){
+.topbar{height:96px;padding:0 14px;gap:9px;border-top-width:9px}
+.brand{font-size:25px;gap:7px}.brand img{width:28px;height:40px}
+.nav{font-size:22px;gap:13px;margin-left:2px}
+main{padding:21px 14px 50px}h1{font-size:28px}
+.home-link{top:110px;right:14px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+<a class="brand" href="#home" onclick="goHome();return false">
+<img src="https://i.ibb.co/1f9Xz4hv/file-00000000b4ec81f49e7a297ba93195a8.png" alt="Candle">
+<span>Nightmare Music</span>
+</a>
+<nav class="nav">
+<button onclick="openSearch()">search</button>
+<button onclick="openRelease()">Release</button>
+<button onclick="openJoin()">Join</button>
+</nav>
+</header>
+
+<a id="homeButton" class="home-link hidden" href="#home" onclick="goHome();return false">⌂ Home</a>
+
+<main>
+<h1 id="pageTitle">Latest Updates</h1>
+
+<section id="searchPanel" class="panel hidden">
+<input id="searchInput" type="search" placeholder="Search">
+<button class="action" onclick="searchSongs()">Search</button>
+<div id="searchResults"></div>
+</section>
+
+<section id="joinPanel" class="panel hidden">
+<div id="loginArea">
+<input id="usernameInput" type="text" placeholder="Username" autocomplete="username">
+<input id="passwordInput" type="password" placeholder="Password" autocomplete="current-password">
+<button class="action" onclick="loginOrRegister()">Join / Login</button>
+<div id="loginMessage" class="message"></div>
+<p class="hint">A username can only belong to one account.</p>
+</div>
+<div id="accountArea" class="hidden">
+<div class="profile">
+<img id="avatarPreview" class="avatar" alt="Profile picture" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2786%27 height=%2786%27 viewBox=%270 0 86 86%27%3E%3Crect width=%2786%27 height=%2786%20fill=%27%23111%27/%3E%3Ccircle cx=%2743%27 cy=%2730%27 r=%2714%27 fill=%27%23777%27/%3E%3Cpath d=%27M18 75c4-18 46-18 50 0%27 fill=%27%23777%27/%3E%3C/svg%3E">
+<div>
+<div>Logged in as <span id="currentUsername"></span></div>
+<button class="action small" onclick="logoutUser()">Log out</button>
+</div>
+</div>
+<label>Profile picture</label>
+<input id="avatarInput" class="file" type="file" accept="image/*" onchange="saveAvatar()">
+<div id="profileMessage" class="message"></div>
+</div>
+</section>
+
+<section id="releasePanel" class="panel hidden">
+<div id="releaseLogin">
+<p>You must be logged in to continue.</p>
+<button class="action" onclick="openJoin()">Go to Join</button>
+</div>
+<div id="codeArea" class="hidden">
+<input id="purchaseCode" type="password" placeholder="Purchase Code">
+<button class="action" onclick="checkPurchaseCode()">Continue</button>
+<div id="codeMessage" class="message"></div>
+</div>
+<div id="uploadArea" class="hidden">
+<label>Song file</label>
+<input id="songFile" class="file" type="file" accept="audio/*">
+<label>Song cover</label>
+<input id="coverFile" class="file" type="file" accept="image/*">
+<label>Song name</label>
+<input id="songName" type="text" placeholder="Song name">
+<label>Publication date</label>
+<input id="publishDate" type="date">
+<button class="action" onclick="publishSong()">Release Song</button>
+<div id="uploadMessage" class="message"></div>
+<p class="hint">Files are stored on Cloudinary; account data and song metadata remain in Firebase.</p>
+</div>
+</section>
+
+<section id="content"></section>
+</main>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+import {
+ getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,
+ signOut
+} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+import {
+ getFirestore,doc,getDoc,setDoc,collection,addDoc,getDocs,query,orderBy,limit,where
+} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyC1LnR9N4_gDaZAm6ndZfH2z0z5wTTa8PY",
+ authDomain:"nightmare-music-fc973.firebaseapp.com",
+ projectId:"nightmare-music-fc973",
+ storageBucket:"nightmare-music-fc973.firebasestorage.app",
+ messagingSenderId:"834839000742",
+ appId:"1:834839000742:web:052fbfcb56129f368f6667",
+ measurementId:"G-80KVHH8K8M"
+};
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app),db=getFirestore(app);
+const PURCHASE_CODE="mmm7966";
+
+/*
+ * Cloudinary direct-upload settings.
+ * Create an account on Cloudinary, then create an UNSIGNED upload preset.
+ * Replace the two placeholder values below.
+ */
+const CLOUDINARY_CLOUD_NAME="YOUR_CLOUD_NAME";
+const CLOUDINARY_UPLOAD_PRESET="YOUR_UNSIGNED_UPLOAD_PRESET";
+
+async function uploadToCloudinary(file, resourceType){
+  if(CLOUDINARY_CLOUD_NAME==="YOUR_CLOUD_NAME" ||
+     CLOUDINARY_UPLOAD_PRESET==="YOUR_UNSIGNED_UPLOAD_PRESET"){
+    throw new Error("Cloudinary is not configured yet. Add your Cloud Name and unsigned Upload Preset to the HTML file.");
+  }
+  const form=new FormData();
+  form.append("file",file);
+  form.append("upload_preset",CLOUDINARY_UPLOAD_PRESET);
+  form.append("folder",resourceType==="video" ? "nightmare-music/songs" : "nightmare-music/covers");
+  const endpoint=`https://api.cloudinary.com/v1_1/${encodeURIComponent(CLOUDINARY_CLOUD_NAME)}/${resourceType}/upload`;
+  const response=await fetch(endpoint,{method:"POST",body:form});
+  const data=await response.json();
+  if(!response.ok || !data.secure_url){
+    throw new Error(data.error?.message || "Cloudinary upload failed.");
+  }
+  return data.secure_url;
+}
+
+let currentUser=null,currentProfile=null;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+function emailForUsername(u){return u.trim().toLowerCase().replace(/[^a-z0-9._-]/g,"_")+"@nightmaremusic.local"}
+
+function hidePanels(){
+ $("searchPanel").classList.add("hidden");$("joinPanel").classList.add("hidden");$("releasePanel").classList.add("hidden");
+ $("homeButton").classList.add("hidden");
+}
+function goHome(){
+ history.pushState({},"","#home");hidePanels();$("pageTitle").textContent="Latest Updates";loadLatest();window.scrollTo(0,0);
+}
+window.goHome=goHome;
+
+function openSearch(){
+ hidePanels();$("searchPanel").classList.remove("hidden");$("pageTitle").textContent="Search";$("searchInput").focus();
+}
+window.openSearch=openSearch;
+
+function openJoin(){
+ hidePanels();$("joinPanel").classList.remove("hidden");$("pageTitle").textContent="Join";updateAccountUI();
+}
+window.openJoin=openJoin;
+
+function openRelease(){
+ hidePanels();$("releasePanel").classList.remove("hidden");$("pageTitle").textContent="Release";
+ if(!currentUser){$("releaseLogin").classList.remove("hidden");$("codeArea").classList.add("hidden");$("uploadArea").classList.add("hidden")}
+ else{$("releaseLogin").classList.add("hidden");$("codeArea").classList.remove("hidden");$("uploadArea").classList.add("hidden")}
+}
+window.openRelease=openRelease;
+
+async function usernameExists(username){
+ const snap=await getDoc(doc(db,"usernames",username.toLowerCase()));
+ return snap.exists();
+}
+
+async function loginOrRegister(){
+ const username=$("usernameInput").value.trim(),password=$("passwordInput").value;
+ $("loginMessage").textContent="";
+ if(!username||!password){$("loginMessage").textContent="Please enter Username and Password.";return}
+ const email=emailForUsername(username);
+ try{
+   await signInWithEmailAndPassword(auth,email,password);
+ }catch(err){
+   if(err.code==="auth/invalid-credential"||err.code==="auth/user-not-found"){
+     try{
+       if(await usernameExists(username)) throw new Error("USERNAME_EXISTS");
+       const cred=await createUserWithEmailAndPassword(auth,email,password);
+       await setDoc(doc(db,"usernames",username.toLowerCase()),{uid:cred.user.uid,username});
+       await setDoc(doc(db,"users",cred.user.uid),{username,avatarUrl:"",createdAt:Date.now()});
+     }catch(e){
+       $("loginMessage").textContent=e.message==="USERNAME_EXISTS"?"Username is already used.":friendlyAuthError(e);
+     }
+   }else $("loginMessage").textContent=friendlyAuthError(err);
+ }
+}
+window.loginOrRegister=loginOrRegister;
+
+function friendlyAuthError(e){
+ if(e.code==="auth/weak-password")return"Password must be at least 6 characters.";
+ if(e.code==="auth/too-many-requests")return"Too many attempts. Try again later.";
+ return e.message||"Unable to continue.";
+}
+
+async function logoutUser(){await signOut(auth);goHome()}
+window.logoutUser=logoutUser;
+
+function updateAccountUI(){
+ const logged=!!currentUser;
+ $("loginArea").classList.toggle("hidden",logged);$("accountArea").classList.toggle("hidden",!logged);
+ if(logged){
+  $("currentUsername").textContent=currentProfile?.username||"";
+  $("avatarPreview").src=currentProfile?.avatarUrl||"";
+ }
+}
+
+async function saveAvatar(){
+ if(!currentUser)return;
+ const f=$("avatarInput").files[0];if(!f)return;
+ if(!f.type.startsWith("image/")){$("profileMessage").textContent="Please choose an image.";return}
+ if(f.size>10*1024*1024){$("profileMessage").textContent="Profile picture must be 10 MB or smaller.";return}
+ $("profileMessage").textContent="Uploading...";
+ try{
+  const url=await uploadToCloudinary(f,"image");
+  await setDoc(doc(db,"users",currentUser.uid),{avatarUrl:url},{merge:true});
+  currentProfile.avatarUrl=url;updateAccountUI();$("profileMessage").textContent="Profile picture saved.";
+ }catch(e){$("profileMessage").textContent=e.message}
+}
+window.saveAvatar=saveAvatar;
+
+function checkPurchaseCode(){
+ if($("purchaseCode").value.trim()===PURCHASE_CODE){
+  $("codeArea").classList.add("hidden");$("uploadArea").classList.remove("hidden");$("codeMessage").textContent="";
+ }else $("codeMessage").textContent="Invalid purchase code.";
+}
+window.checkPurchaseCode=checkPurchaseCode;
+
+async function publishSong(){
+ if(!currentUser){openJoin();return}
+ const audio=$("songFile").files[0],cover=$("coverFile").files[0],name=$("songName").value.trim(),date=$("publishDate").value;
+ if(!audio||!cover||!name||!date){$("uploadMessage").textContent="Please fill in all fields.";return}
+ $("uploadMessage").textContent="Uploading...";
+ try{
+  if(!audio.type.startsWith("audio/")){throw new Error("Please choose a valid audio file.");}
+  if(!cover.type.startsWith("image/")){throw new Error("Please choose a valid cover image.");}
+  if(audio.size>100*1024*1024){throw new Error("Audio file must be 100 MB or smaller on Cloudinary Free.");}
+  if(cover.size>10*1024*1024){throw new Error("Cover image must be 10 MB or smaller on Cloudinary Free.");}
+  $("uploadMessage").textContent="Uploading song...";
+  const audioUrl=await uploadToCloudinary(audio,"video");
+  $("uploadMessage").textContent="Uploading cover...";
+  const coverUrl=await uploadToCloudinary(cover,"image");
+  $("uploadMessage").textContent="Saving release...";
+  await addDoc(collection(db,"songs"),{
+   name,date,artist:currentProfile.username,artistUid:currentUser.uid,audioUrl,coverUrl,
+   audioName:audio.name,createdAt:Date.now()
+  });
+  $("uploadMessage").textContent="Song released successfully.";
+  $("songFile").value="";$("coverFile").value="";$("songName").value="";
+  await loadLatest();
+ }catch(e){
+   console.error(e);
+   $("uploadMessage").textContent=e.message || "Upload failed.";
+ }
+}
+window.publishSong=publishSong;
+
+function songCard(s){
+ return `<article class="song">
+ <img src="${esc(s.coverUrl)}" alt="Song cover">
+ <h2>${esc(s.name)}</h2>
+ <p>Published: ${esc(s.date)}</p>
+ <p>By <span class="username" onclick="openArtist('${esc(s.artistUid)}')">${esc(s.artist)}</span></p>
+ <audio controls preload="metadata" src="${esc(s.audioUrl)}"></audio>
+ <p><a href="#song/${encodeURIComponent(s.id)}" onclick="openSong('${esc(s.id)}');return false">Open song</a></p>
+ </article>`;
+}
+
+async function loadLatest(){
+ $("content").innerHTML='<div class="notice">Loading latest releases...</div>';
+ try{
+  const q=query(collection(db,"songs"),orderBy("createdAt","desc"),limit(30)),snap=await getDocs(q);
+  const songs=snap.docs.map(d=>({id:d.id,...d.data()}));
+  $("content").innerHTML=songs.length?songs.map(songCard).join(""):"";
+ }catch(e){
+  $("content").innerHTML=`<div class="notice">Could not load releases. Check your Firestore rules/index.</div>`;
+ }
+}
+
+async function searchSongs(){
+ const qtext=$("searchInput").value.trim().toLowerCase();
+ $("searchResults").innerHTML="";
+ if(!qtext)return;
+ try{
+  const snap=await getDocs(query(collection(db,"songs"),orderBy("createdAt","desc"),limit(100)));
+  const songs=snap.docs.map(d=>({id:d.id,...d.data()})).filter(s=>
+   String(s.name).toLowerCase().includes(qtext)||String(s.artist).toLowerCase().includes(qtext)
+  );
+  $("searchResults").innerHTML=songs.length?songs.map(songCard).join(""):"<p class='message'>No results found.</p>";
+ }catch(e){$("searchResults").innerHTML="<p class='message'>Search failed.</p>"}
+}
+window.searchSongs=searchSongs;
+
+async function openSong(id){
+ hidePanels();$("homeButton").classList.remove("hidden");$("pageTitle").textContent="Song";
+ $("content").innerHTML='<div class="notice">Loading song...</div>';
+ history.pushState({},"","#song/"+encodeURIComponent(id));
+ try{
+  const snap=await getDoc(doc(db,"songs",id));if(!snap.exists()){throw new Error("not found")}
+  $("content").innerHTML=songCard({id:snap.id,...snap.data()});
+ }catch(e){$("content").innerHTML='<div class="notice">Song not found.</div>'}
+ window.scrollTo(0,0);
+}
+window.openSong=openSong;
+
+async function openArtist(uid){
+ hidePanels();$("homeButton").classList.remove("hidden");$("pageTitle").textContent="Artist";
+ $("content").innerHTML='<div class="notice">Loading profile...</div>';
+ history.pushState({},"","#artist/"+encodeURIComponent(uid));
+ try{
+  const u=await getDoc(doc(db,"users",uid));if(!u.exists())throw new Error("not found");
+  const profile=u.data();
+  const snap=await getDocs(query(collection(db,"songs"),where("artistUid","==",uid),orderBy("createdAt","desc"),limit(100)));
+  const songs=snap.docs.map(d=>({id:d.id,...d.data()}));
+  $("content").innerHTML=`<section class="panel">
+   <div class="profile"><img class="avatar" src="${esc(profile.avatarUrl||"")}" alt="Profile picture">
+   <div><h2 style="margin:0;font-weight:normal">${esc(profile.username)}</h2><p class="hint">Artist profile</p></div></div>
+   ${songs.length?songs.map(songCard).join(""):"<p>No releases yet.</p>"}
+  </section>`;
+ }catch(e){$("content").innerHTML='<div class="notice">Profile could not be loaded.</div>'}
+ window.scrollTo(0,0);
+}
+window.openArtist=openArtist;
+
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;
+ if(user){
+  const snap=await getDoc(doc(db,"users",user.uid));
+  currentProfile=snap.exists()?snap.data():null;
+ }else currentProfile=null;
+ updateAccountUI();
+});
+
+$("searchInput").addEventListener("keydown",e=>{if(e.key==="Enter")searchSongs()});
+window.addEventListener("popstate",()=>route());
+
+function route(){
+ const h=location.hash;
+ if(h.startsWith("#song/"))openSong(decodeURIComponent(h.slice(6)));
+ else if(h.startsWith("#artist/"))openArtist(decodeURIComponent(h.slice(8)));
+ else goHome();
+}
+route();
+</script>
+</body>
+</html>
